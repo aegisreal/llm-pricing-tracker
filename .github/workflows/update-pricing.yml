@@ -1,0 +1,33 @@
+name: Update pricing
+
+on:
+  schedule:
+    # Daily 06:00 UTC
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -e .
+      - name: Init database (seeds providers)
+        run: python -m llm_pricing.cli.main init-db
+      - name: Crawl implemented collectors
+        run: python -m llm_pricing.cli.main crawl all
+      - name: Dispatch price-change notifications
+        env:
+          LLM_PRICING_WEBHOOK_URL: ${{ secrets.LLM_PRICING_WEBHOOK_URL }}
+          LLM_PRICING_SMTP_HOST: ${{ secrets.LLM_PRICING_SMTP_HOST }}
+          LLM_PRICING_SMTP_USER: ${{ secrets.LLM_PRICING_SMTP_USER }}
+          LLM_PRICING_SMTP_PASSWORD: ${{ secrets.LLM_PRICING_SMTP_PASSWORD }}
+          LLM_PRICING_EMAIL_FROM: ${{ secrets.LLM_PRICING_EMAIL_FROM }}
+          LLM_PRICING_EMAIL_TO: ${{ secrets.LLM_PRICING_EMAIL_TO }}
+          LLM_PRICING_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LLM_PRICING_GITHUB_REPO: ${{ github.repository }}
+        run: python -m llm_pricing.cli.main notify --limit 100

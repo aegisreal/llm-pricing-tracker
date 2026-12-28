@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-pricing-tracker"
+version = "0.1.0"
+description = "Open-source LLM API Cost Intelligence Platform: multi-provider pricing tracking, cost calculator, comparison & price-change alerts."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["llm", "pricing", "cost", "ai", "openai", "anthropic", "gemini", "mistral"]
+dependencies = [
+    "sqlalchemy>=2.0.0",
+    "pydantic>=2.5.0",
+    "pydantic-settings>=2.1.0",
+    "httpx>=0.27.0",
+    "pandas>=2.0.0",
+    "streamlit>=1.30.0",
+    "typer>=0.12.0",
+    "uvicorn>=0.29.0",
+    "fastapi>=0.110.0",
+    "python-dotenv>=1.0.0",
+    "rich>=13.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+]
+
+[project.scripts]
+llm-pricing = "llm_pricing.cli.main:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
